@@ -1,0 +1,637 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Умный список покупок</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 600px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 20px;
+            padding: 30px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+        }
+
+        h1 {
+            text-align: center;
+            color: #333;
+            margin-bottom: 10px;
+            font-size: 24px;
+        }
+
+        .subtitle {
+            text-align: center;
+            color: #666;
+            margin-bottom: 30px;
+            font-size: 14px;
+        }
+
+        .input-group {
+            margin-bottom: 20px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            color: #333;
+            font-weight: 600;
+            font-size: 14px;
+        }
+
+        input[type="number"], select {
+            width: 100%;
+            padding: 12px 15px;
+            border: 2px solid #e0e0e0;
+            border-radius: 10px;
+            font-size: 16px;
+            transition: border-color 0.3s;
+        }
+
+        input[type="number"]:focus, select:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        .days-selector {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        .day-btn {
+            padding: 10px 15px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            background: white;
+            cursor: pointer;
+            font-size: 14px;
+            transition: all 0.3s;
+        }
+
+        .day-btn:hover {
+            border-color: #667eea;
+        }
+
+        .day-btn.active {
+            background: #667eea;
+            color: white;
+            border-color: #667eea;
+        }
+
+        .goals {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+
+        .goal-btn {
+            padding: 12px;
+            border: 2px solid #e0e0e0;
+            border-radius: 10px;
+            background: white;
+            cursor: pointer;
+            text-align: center;
+            font-size: 13px;
+            transition: all 0.3s;
+        }
+
+        .goal-btn:hover {
+            border-color: #667eea;
+            color: #667eea;
+        }
+
+        .goal-btn.active {
+            background: #667eea;
+            color: white;
+            border-color: #667eea;
+        }
+
+        .generate-btn {
+            width: 100%;
+            padding: 15px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 10px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: transform 0.2s;
+        }
+
+        .generate-btn:hover {
+            transform: translateY(-2px);
+        }
+
+        .result {
+            margin-top: 30px;
+            display: none;
+        }
+
+        .result.show {
+            display: block;
+        }
+
+        .menu-section {
+            margin-bottom: 30px;
+        }
+
+        .menu-day {
+            background: #f8f9fa;
+            border-radius: 15px;
+            padding: 20px;
+            margin-bottom: 15px;
+            border-left: 4px solid #667eea;
+        }
+
+        .menu-day h3 {
+            color: #667eea;
+            margin-bottom: 15px;
+            font-size: 16px;
+        }
+
+        .meal {
+            display: flex;
+            align-items: flex-start;
+            margin-bottom: 12px;
+            padding: 10px;
+            background: white;
+            border-radius: 8px;
+        }
+
+        .meal-icon {
+            font-size: 20px;
+            margin-right: 12px;
+            width: 30px;
+            text-align: center;
+        }
+
+        .meal-content {
+            flex: 1;
+        }
+
+        .meal-type {
+            font-weight: 600;
+            color: #333;
+            font-size: 13px;
+            text-transform: uppercase;
+            margin-bottom: 3px;
+        }
+
+        .meal-name {
+            color: #666;
+            font-size: 14px;
+        }
+
+        .products-section {
+            background: #f8f9fa;
+            border-radius: 15px;
+            padding: 20px;
+            margin-bottom: 20px;
+        }
+
+        .products-section h2 {
+            color: #333;
+            margin-bottom: 15px;
+            font-size: 18px;
+        }
+
+        .product-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 10px 0;
+            border-bottom: 1px solid #e0e0e0;
+        }
+
+        .product-item:last-child {
+            border-bottom: none;
+        }
+
+        .price {
+            color: #667eea;
+            font-weight: 600;
+        }
+
+        .total {
+            margin-top: 15px;
+            padding-top: 15px;
+            border-top: 2px solid #667eea;
+            font-size: 18px;
+            font-weight: 700;
+            color: #333;
+            display: flex;
+            justify-content: space-between;
+        }
+
+        .send-telegram {
+            margin-top: 15px;
+            width: 100%;
+            padding: 12px;
+            background: #0088cc;
+            color: white;
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+            font-size: 14px;
+        }
+
+        .loading {
+            text-align: center;
+            color: #667eea;
+            display: none;
+        }
+
+        .loading.show {
+            display: block;
+        }
+
+        .category-title {
+            font-weight: 700;
+            color: #667eea;
+            margin-top: 15px;
+            margin-bottom: 5px;
+            text-transform: uppercase;
+            font-size: 12px;
+        }
+    </style>
+<base target="_blank">
+</head>
+<body>
+    <div class="container">
+        <h1>🛒 Умный список покупок</h1>
+        <p class="subtitle">AI планирует меню и рассчитывает бюджет</p>
+
+        <div class="input-group">
+            <label>Бюджет (₽)</label>
+            <input type="number" id="budget" placeholder="3000" min="500">
+        </div>
+
+        <div class="input-group">
+            <label>Сколько человек?</label>
+            <select id="people">
+                <option value="1">1 человек</option>
+                <option value="2">2 человека</option>
+                <option value="3">3 человека</option>
+                <option value="4">4 человека</option>
+            </select>
+        </div>
+
+        <div class="input-group">
+            <label>На сколько дней?</label>
+            <div class="days-selector">
+                <div class="day-btn" data-days="1">1 день</div>
+                <div class="day-btn active" data-days="3">3 дня</div>
+                <div class="day-btn" data-days="5">5 дней</div>
+                <div class="day-btn" data-days="7">7 дней</div>
+            </div>
+        </div>
+
+        <div class="input-group">
+            <label>Цель</label>
+            <div class="goals">
+                <div class="goal-btn active" data-goal="economy">💰 Экономить</div>
+                <div class="goal-btn" data-goal="health">🥗 Здоровье</div>
+                <div class="goal-btn" data-goal="muscle">💪 Набор массы</div>
+                <div class="goal-btn" data-goal="quick">⚡ Быстро готовить</div>
+            </div>
+        </div>
+
+        <button class="generate-btn" onclick="generateList()">
+            Сгенерировать меню и список
+        </button>
+
+        <div class="loading" id="loading">
+            <p>🤖 Планирую меню...</p>
+        </div>
+
+        <div class="result" id="result">
+            <div class="menu-section" id="menu-section">
+                <h2 style="margin-bottom: 20px; color: #333;">📅 Меню</h2>
+                <div id="menu-days"></div>
+            </div>
+
+            <div class="products-section">
+                <h2>📝 Список покупок</h2>
+                <div id="products"></div>
+                <div class="total">
+                    <span>Итого:</span>
+                    <span id="total-price">0 ₽</span>
+                </div>
+            </div>
+
+            <button class="send-telegram" onclick="sendToTelegram()">
+                📱 Отправить в Telegram
+            </button>
+        </div>
+    </div>
+
+    <script>
+        // База продуктов с ценами
+        const productsDB = {
+            economy: [
+                { name: "Гречка (1 кг)", price: 80, category: "крупы" },
+                { name: "Рис (1 кг)", price: 90, category: "крупы" },
+                { name: "Макароны (400г)", price: 45, category: "крупы" },
+                { name: "Картофель (2 кг)", price: 60, category: "овощи" },
+                { name: "Морковь (1 кг)", price: 40, category: "овощи" },
+                { name: "Лук (1 кг)", price: 35, category: "овощи" },
+                { name: "Капуста белокочанная", price: 50, category: "овощи" },
+                { name: "Яйца (10 шт)", price: 120, category: "молочка" },
+                { name: "Молоко (1 л)", price: 80, category: "молочка" },
+                { name: "Хлеб", price: 35, category: "хлеб" },
+                { name: "Куриное филе (1 кг)", price: 350, category: "мясо" },
+                { name: "Фарш говяжий (500г)", price: 280, category: "мясо" },
+                { name: "Масло подсолнечное", price: 90, category: "бакалея" },
+                { name: "Сахар (1 кг)", price: 70, category: "бакалея" },
+                { name: "Соль", price: 25, category: "бакалея" }
+            ],
+            health: [
+                { name: "Киноа (500г)", price: 150, category: "крупы" },
+                { name: "Гречка зелёная (1 кг)", price: 120, category: "крупы" },
+                { name: "Авокадо (2 шт)", price: 180, category: "овощи" },
+                { name: "Шпинат (200г)", price: 120, category: "овощи" },
+                { name: "Брокколи (500г)", price: 150, category: "овощи" },
+                { name: "Перец болгарский", price: 140, category: "овощи" },
+                { name: "Огурцы (1 кг)", price: 100, category: "овощи" },
+                { name: "Помидоры (1 кг)", price: 160, category: "овощи" },
+                { name: "Яйца перепелиные (20 шт)", price: 180, category: "молочка" },
+                { name: "Йогурт натуральный", price: 90, category: "молочка" },
+                { name: "Творог 5% (300г)", price: 120, category: "молочка" },
+                { name: "Куриная грудка (1 кг)", price: 380, category: "мясо" },
+                { name: "Филе трески (500г)", price: 450, category: "рыба" },
+                { name: "Оливковое масло", price: 350, category: "бакалея" },
+                { name: "Орехи грецкие (200г)", price: 280, category: "бакалея" }
+            ],
+            muscle: [
+                { name: "Овсянка (1 кг)", price: 110, category: "крупы" },
+                { name: "Рис басмати (1 кг)", price: 140, category: "крупы" },
+                { name: "Макароны из твёрдых сортов", price: 80, category: "крупы" },
+                { name: "Куриное филе (2 кг)", price: 700, category: "мясо" },
+                { name: "Говядина (1 кг)", price: 650, category: "мясо" },
+                { name: "Индейка (1 кг)", price: 550, category: "мясо" },
+                { name: "Яйца (20 шт)", price: 220, category: "молочка" },
+                { name: "Творог 9% (500г)", price: 180, category: "молочка" },
+                { name: "Молоко 3.2% (2 л)", price: 160, category: "молочка" },
+                { name: "Кефир", price: 70, category: "молочка" },
+                { name: "Бананы (1 кг)", price: 110, category: "фрукты" },
+                { name: "Яблоки (1 кг)", price: 100, category: "фрукты" },
+                { name: "Морковь (2 кг)", price: 80, category: "овощи" },
+                { name: "Орехи (300г)", price: 350, category: "бакалея" },
+                { name: "Мед", price: 450, category: "бакалея" }
+            ],
+            quick: [
+                { name: "Микроволновый рис", price: 120, category: "крупы" },
+                { name: "Лапша быстрого приготовления", price: 60, category: "крупы" },
+                { name: "Пельмени (800г)", price: 280, category: "полуфабрикаты" },
+                { name: "Вареники (800г)", price: 250, category: "полуфабрикаты" },
+                { name: "Котлеты замороженные", price: 320, category: "полуфабрикаты" },
+                { name: "Овощная смесь замороженная", price: 150, category: "овощи" },
+                { name: "Кукуруза консервированная", price: 90, category: "овощи" },
+                { name: "Фасоль консервированная", price: 85, category: "овощи" },
+                { name: "Тунец консервированный", price: 180, category: "рыба" },
+                { name: "Куриное филе (1 кг)", price: 350, category: "мясо" },
+                { name: "Яйца (10 шт)", price: 120, category: "молочка" },
+                { name: "Сыр твёрдый", price: 280, category: "молочка" },
+                { name: "Йогурт питьевой", price: 50, category: "молочка" },
+                { name: "Хлеб", price: 35, category: "хлеб" },
+                { name: "Масло сливочное", price: 180, category: "молочка" }
+            ]
+        };
+
+        // Меню на каждый день для каждой цели
+        const menuDB = {
+            economy: [
+                { breakfast: "Овсянка с молоком и яблоком", lunch: "Гречка с куриным филе и овощами", dinner: "Макароны с фаршем и салат из капусты" },
+                { breakfast: "Яичница с хлебом", lunch: "Рис с овощным рагу", dinner: "Картофельное пюре с котлетой" },
+                { breakfast: "Гречневая каша с молоком", lunch: "Суп с фрикадельками и хлеб", dinner: "Жареная курица с гречкой" },
+                { breakfast: "Бутерброды с сыром", lunch: "Макароны по-флотски", dinner: "Овощное рагу с картофелем" },
+                { breakfast: "Рисовая каша", lunch: "Куриный суп с лапшой", dinner: "Гречка с тушёной капустой" },
+                { breakfast: "Омлет с овощами", lunch: "Картофельная запеканка с фаршем", dinner: "Рис с жареной курицей" },
+                { breakfast: "Молочная каша с хлебом", lunch: "Щи из свежей капусты", dinner: "Макароны с куриным филе" }
+            ],
+            health: [
+                { breakfast: "Омлет с шпинатом и авокадо", lunch: "Киноа с куриной грудкой и овощами", dinner: "Запечённая рыба с брокколи" },
+                { breakfast: "Йогурт с орехами и фруктами", lunch: "Салат с тунцом, яйцом и овощами", dinner: "Куриная грудка на гриле с гречкой" },
+                { breakfast: "Творог с овощами", lunch: "Суп-пюре из брокколи", dinner: "Рыба на пару с овощным гарниром" },
+                { breakfast: "Яйца всмятку с авокадо", lunch: "Киноа с овощами и курицей", dinner: "Индейка запечённая с салатом" },
+                { breakfast: "Смузи-боул с ягодами", lunch: "Салат с креветками и авокадо", dinner: "Запечённая курица с овощами" },
+                { breakfast: "Овсянка с семенами и фруктами", lunch: "Рыбный суп с овощами", dinner: "Гречка с куриной печенью и салат" },
+                { breakfast: "Творожная запеканка", lunch: "Куриная грудка с киноа", dinner: "Рыба с шпинатом и орехами" }
+            ],
+            muscle: [
+                { breakfast: "Овсянка с бананом и протеином", lunch: "Куриная грудка с рисом и овощами", dinner: "Говядина с макаронами" },
+                { breakfast: "Омлет из 4 яиц с сыром", lunch: "Индейка с гречкой", dinner: "Рыба с картофелем" },
+                { breakfast: "Творог с орехами и мёдом", lunch: "Куриное филе с макаронами", dinner: "Говяжьи котлеты с рисом" },
+                { breakfast: "Банановый смузи с овсянкой", lunch: "Индейка запечённая с овощами", dinner: "Рыба с гречкой и салатом" },
+                { breakfast: "Яичница с беконом", lunch: "Куриная грудка с картофелем", dinner: "Говядина тушёная с макаронами" },
+                { breakfast: "Овсянка с творогом", lunch: "Рыба с рисом и овощами", dinner: "Индейка с гречкой" },
+                { breakfast: "Протеиновый коктейль", lunch: "Куриное филе с макаронами", dinner: "Говядина с картофельным пюре" }
+            ],
+            quick: [
+                { breakfast: "Йогурт с хлопьями", lunch: "Пельмени с маслом", dinner: "Жареное филе с микроволновым рисом" },
+                { breakfast: "Бутерброды с сыром", lunch: "Вареники со сметаной", dinner: "Котлеты с овощной смесью" },
+                { breakfast: "Молоко с печеньем", lunch: "Лапша быстрого приготовления с яйцом", dinner: "Филе курицы с консервированной кукурузой" },
+                { breakfast: "Тосты с маслом", lunch: "Пельмени в бульоне", dinner: "Тунец с рисом и овощами" },
+                { breakfast: "Йогурт питьевой", lunch: "Вареники жареные", dinner: "Куриное филе с фасолью" },
+                { breakfast: "Хлопья с молоком", lunch: "Котлеты с макаронами", dinner: "Яичница с овощной смесью" },
+                { breakfast: "Бутерброды с колбасой", lunch: "Пельмени с соусом", dinner: "Рыбные консервы с рисом" }
+            ]
+        };
+
+        let currentList = [];
+        let currentMenu = [];
+        let selectedGoal = 'economy';
+        let selectedDays = 3;
+
+        // Выбор дней
+        document.querySelectorAll('.day-btn').forEach(btn => {
+            btn.addEventListener('click', function() {
+                document.querySelectorAll('.day-btn').forEach(b => b.classList.remove('active'));
+                this.classList.add('active');
+                selectedDays = parseInt(this.dataset.days);
+            });
+        });
+
+        // Выбор цели
+        document.querySelectorAll('.goal-btn').forEach(btn => {
+            btn.addEventListener('click', function() {
+                document.querySelectorAll('.goal-btn').forEach(b => b.classList.remove('active'));
+                this.classList.add('active');
+                selectedGoal = this.dataset.goal;
+            });
+        });
+
+        function generateList() {
+            const budget = parseInt(document.getElementById('budget').value) || 3000;
+            const people = parseInt(document.getElementById('people').value) || 1;
+
+            document.getElementById('loading').classList.add('show');
+            document.getElementById('result').classList.remove('show');
+
+            setTimeout(() => {
+                const products = productsDB[selectedGoal];
+                const menu = menuDB[selectedGoal];
+                const adjustedBudget = budget * people * (selectedDays / 3); // Корректировка под количество дней
+
+                // Генерируем меню на выбранное количество дней
+                currentMenu = [];
+                for (let i = 0; i < selectedDays; i++) {
+                    currentMenu.push(menu[i % menu.length]);
+                }
+
+                // Подбор продуктов
+                currentList = [];
+                let total = 0;
+
+                // Берём базовые продукты из каждой категории с учётом дней
+                const categories = [...new Set(products.map(p => p.category))];
+
+                categories.forEach(cat => {
+                    const catProducts = products.filter(p => p.category === cat);
+                    if (catProducts.length > 0) {
+                        const product = catProducts[0];
+                        const quantity = people * Math.ceil(selectedDays / 3);
+                        const price = product.price * quantity;
+
+                        if (total + price <= adjustedBudget * 0.9) {
+                            currentList.push({
+                                ...product,
+                                quantity: quantity,
+                                totalPrice: price
+                            });
+                            total += price;
+                        }
+                    }
+                });
+
+                // Добавляем дополнительные продукты
+                let remaining = products.filter(p => !currentList.find(cp => cp.name === p.name));
+
+                for (let product of remaining) {
+                    const quantity = people;
+                    const price = product.price * quantity;
+
+                    if (total + price <= adjustedBudget * 0.95) {
+                        currentList.push({
+                            ...product,
+                            quantity: quantity,
+                            totalPrice: price
+                        });
+                        total += price;
+                    }
+                }
+
+                // Сортируем по категориям
+                currentList.sort((a, b) => a.category.localeCompare(b.category));
+
+                // Отображаем
+                displayMenu();
+                displayProducts(total);
+
+                document.getElementById('loading').classList.remove('show');
+                document.getElementById('result').classList.add('show');
+
+            }, 1000);
+        }
+
+        function displayMenu() {
+            const container = document.getElementById('menu-days');
+            container.innerHTML = '';
+
+            const daysNames = ['Понедельник', 'Вторник', 'Среда', 'Четверг', 'Пятница', 'Суббота', 'Воскресенье'];
+
+            currentMenu.forEach((day, index) => {
+                const dayDiv = document.createElement('div');
+                dayDiv.className = 'menu-day';
+                dayDiv.innerHTML = `
+                    <h3>День ${index + 1}${selectedDays > 1 ? ' (' + daysNames[index % 7] + ')' : ''}</h3>
+                    <div class="meal">
+                        <div class="meal-icon">🌅</div>
+                        <div class="meal-content">
+                            <div class="meal-type">Завтрак</div>
+                            <div class="meal-name">${day.breakfast}</div>
+                        </div>
+                    </div>
+                    <div class="meal">
+                        <div class="meal-icon">☀️</div>
+                        <div class="meal-content">
+                            <div class="meal-type">Обед</div>
+                            <div class="meal-name">${day.lunch}</div>
+                        </div>
+                    </div>
+                    <div class="meal">
+                        <div class="meal-icon">🌙</div>
+                        <div class="meal-content">
+                            <div class="meal-type">Ужин</div>
+                            <div class="meal-name">${day.dinner}</div>
+                        </div>
+                    </div>
+                `;
+                container.appendChild(dayDiv);
+            });
+        }
+
+        function displayProducts(total) {
+            const container = document.getElementById('products');
+            container.innerHTML = '';
+
+            let currentCategory = '';
+
+            currentList.forEach(item => {
+                if (item.category !== currentCategory) {
+                    currentCategory = item.category;
+                    const catDiv = document.createElement('div');
+                    catDiv.className = 'category-title';
+                    catDiv.textContent = currentCategory;
+                    container.appendChild(catDiv);
+                }
+
+                const div = document.createElement('div');
+                div.className = 'product-item';
+                div.innerHTML = `
+                    <span>${item.name} × ${item.quantity}</span>
+                    <span class="price">${item.totalPrice} ₽</span>
+                `;
+                container.appendChild(div);
+            });
+
+            document.getElementById('total-price').textContent = total + ' ₽';
+        }
+
+        function sendToTelegram() {
+            let menuText = '📅 Меню:\n';
+            currentMenu.forEach((day, i) => {
+                menuText += `\nДень ${i + 1}:\n`;
+                menuText += `🌅 ${day.breakfast}\n`;
+                menuText += `☀️ ${day.lunch}\n`;
+                menuText += `🌙 ${day.dinner}\n`;
+            });
+
+            const text = encodeURIComponent(
+                menuText + 
+                '\n\n🛒 Список покупок:\n' + 
+                currentList.map(item => `• ${item.name} × ${item.quantity} — ${item.totalPrice}₽`).join('\n') +
+                `\n\n💰 Итого: ${document.getElementById('total-price').textContent}`
+            );
+
+            window.open(`https://t.me/share/url?url=&text=${text}`, '_blank');
+        }
+    </script>
+</body>
+</html>
